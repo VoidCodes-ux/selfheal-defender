@@ -1,0 +1,13 @@
+# Ignore build, cache, and venv folders
+__pycache__/
+build/
+dist/
+*.spec
+*.log
+.venv/
+venv/
+env/
+.DS_Store
+Thumbs.db
+database/*.db
+logs/*.txt

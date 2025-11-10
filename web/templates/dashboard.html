@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🛡️ Self-Healing Network Defender</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+  <h1>🛡️ Live Self-Healing Network Dashboard</h1>
+
+  <div class="charts">
+    <canvas id="alertsChart"></canvas>
+    <canvas id="healsChart"></canvas>
+  </div>
+
+  <section>
+    <h2>Recent Alerts</h2>
+    <table>
+      <tr><th>ID</th><th>Timestamp</th><th>Source</th><th>Message</th></tr>
+      {% for alert in alerts %}
+      <tr><td>{{alert.id}}</td><td>{{alert.timestamp}}</td><td>{{alert.src_ip}}</td><td>{{alert.message}}</td></tr>
+      {% else %}<tr><td colspan="4">No alerts</td></tr>{% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>Recent Heal Actions</h2>
+    <table>
+      <tr><th>ID</th><th>Timestamp</th><th>Source</th><th>Action</th><th>Result</th></tr>
+      {% for heal in heals %}
+      <tr><td>{{heal.id}}</td><td>{{heal.timestamp}}</td><td>{{heal.src_ip}}</td><td>{{heal.action}}</td><td>{{heal.result}}</td></tr>
+      {% else %}<tr><td colspan="5">No heal actions</td></tr>{% endfor %}
+    </table>
+  </section>
+
+<script>
+const socket = io();
+const alertChartCtx = document.getElementById('alertsChart').getContext('2d');
+const healChartCtx  = document.getElementById('healsChart').getContext('2d');
+
+let alertsData = [0], healsData = [0], labels = [0];
+const alertsChart = new Chart(alertChartCtx, {
+  type:'line',
+  data:{ labels, datasets:[{ label:'Alerts', data:alertsData, borderColor:'#ff6384'}] },
+  options:{ responsive:true, scales:{ y:{ beginAtZero:true } } }
+});
+const healsChart = new Chart(healChartCtx, {
+  type:'line',
+  data:{ labels, datasets:[{ label:'Heals', data:healsData, borderColor:'#36a2eb'}] },
+  options:{ responsive:true, scales:{ y:{ beginAtZero:true } } }
+});
+
+socket.on('update_counts', data=>{
+  const ts = new Date().toLocaleTimeString();
+  labels.push(ts);
+  alertsData.push(data.alerts);
+  healsData.push(data.heals);
+  if(labels.length>20){ labels.shift(); alertsData.shift(); healsData.shift(); }
+  alertsChart.update(); healsChart.update();
+});
+</script>
+</body>
+</html>
