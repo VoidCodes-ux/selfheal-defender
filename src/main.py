@@ -1,77 +1,95 @@
 """
-Self-Healing Network Defender – Integrated Launcher
-Runs Monitor, Detector, Healer, and Flask Dashboard together.
+main.py — Orchestrator for Self-Healing Network Defender
+Author: VoidCodes-ux
+Version: 1.0
 """
 
-import sys, os
+import sys, os, time, threading, queue
+from datetime import datetime
+
+# Add project root to import path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from src import monitor, detector, healer
 
-import threading
-import time
-import os
-import webbrowser
-from src import monitor as monitor_mod
-from src import detector as detector_mod
-from src import healer as healer_mod
+log_queue = queue.Queue()
+running = True
+threads = []
 
-# --- Web Dashboard Import ---
-import subprocess
-from pathlib import Path
 
-def start_flask():
-    """Start Flask dashboard in a background process."""
-    web_dir = Path(__file__).resolve().parent.parent / "web"
-    subprocess.Popen(
-        ["python3", "app.py"],
-        cwd=web_dir,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL
-    )
-    # wait a moment, then open browser
-    time.sleep(2)
-    webbrowser.open("http://127.0.0.1:5000")
-
-def run_monitor():
+def log(msg, level="INFO"):
+    """Send log messages to console and GUI queue (if active)."""
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    line = f"[{level}] {timestamp} | {msg}"
+    print(line)
     try:
-        monitor_mod.start_monitor()
+        log_queue.put(line)
+    except Exception:
+        pass
+
+
+def monitor_thread():
+    try:
+        log("Monitor thread started.")
+        monitor.start_monitor()
     except Exception as e:
-        print("[MAIN] Monitor error:", e)
+        log(f"Monitor error: {e}", "ERROR")
 
-def run_detector_loop(interval=30):
-    while True:
-        try:
-            detector_mod.run_detector()
-        except Exception as e:
-            print("[MAIN] Detector error:", e)
-        time.sleep(interval)
 
-def run_healer():
+def detector_thread():
     try:
-        healer_mod.run_healer()
+        log("Detector thread started.")
+        if hasattr(detector, "run_detection"):
+            detector.run_detection()
+        elif hasattr(detector, "start_detection"):
+            detector.start_detection()
+        else:
+            __import__("src.detector")
     except Exception as e:
-        print("[MAIN] Healer error:", e)
+        log(f"Detector error: {e}", "ERROR")
 
-if __name__ == "__main__":
-    print("[MAIN] 🚀 Launching Self-Healing Network Defender ...")
 
-    # threads for core modules
-    t_monitor = threading.Thread(target=run_monitor, daemon=True)
-    t_detector = threading.Thread(target=run_detector_loop, daemon=True)
-    t_healer = threading.Thread(target=run_healer, daemon=True)
+def healer_thread():
+    try:
+        log("Healer thread started.")
+        if hasattr(healer, "auto_heal"):
+            healer.auto_heal()
+        elif hasattr(healer, "start_healer"):
+            healer.start_healer()
+        else:
+            __import__("src.healer")
+    except Exception as e:
+        log(f"Healer error: {e}", "ERROR")
 
-    t_monitor.start()
-    t_detector.start()
-    t_healer.start()
 
-    # launch Flask dashboard
-    start_flask()
+def run():
+    """Run all modules concurrently."""
+    global running
+    log("Self-Healing Network Defender starting...", "MAIN")
 
-    print("[MAIN] All systems active. Flask dashboard is live at http://127.0.0.1:5000")
-    print("[MAIN] Press Ctrl+C to exit.")
+    threads.extend([
+        threading.Thread(target=monitor_thread, daemon=True),
+        threading.Thread(target=detector_thread, daemon=True),
+        threading.Thread(target=healer_thread, daemon=True),
+    ])
+
+    for t in threads:
+        t.start()
 
     try:
-        while True:
+        while running:
             time.sleep(1)
     except KeyboardInterrupt:
-        print("\n[MAIN] Shutting down gracefully.")
+        stop()
+
+
+def stop():
+    """Stop all threads gracefully."""
+    global running
+    running = False
+    log("Shutting down all defender components...", "MAIN")
+
+
+if __name__ == "__main__":
+    log("Running in console mode. GUI not detected.", "INFO")
+    run()

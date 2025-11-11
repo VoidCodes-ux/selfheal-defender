@@ -1,5 +1,5 @@
-network_interface: "eth0"
-log_file: "logs/network_log.txt"
-database_path: "database/network.db"
-packet_limit: 100
+interface: Wi-Fi
+log_file: logs/network_log.txt
+database: database/network.db
+
 
