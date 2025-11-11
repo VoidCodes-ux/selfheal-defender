@@ -1,13 +1,21 @@
-# Ignore build, cache, and venv folders
+# Python
 __pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+
+# PyInstaller
 build/
 dist/
 *.spec
-*.log
-.venv/
-venv/
-env/
-.DS_Store
-Thumbs.db
-database/*.db
-logs/*.txt
+
+# Logs and database
+logs/
+database/
+
+# VS Code
+.vscode/

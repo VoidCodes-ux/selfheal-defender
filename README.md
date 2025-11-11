@@ -1,34 +1,31 @@
-# ??? Self-Healing Network Defender
+# ðŸ›¡ï¸ Self-Healing Network Defender
 
 **Author:** [VoidCodes-ux](https://github.com/VoidCodes-ux)  
-**Version:** 1.0  
-**Platform:** Windows 11 / WSL Ubuntu / Portable USB  
-**Language:** Python 3.10+
+**Version:** Final GUI Build (v2.0)
+
+An adaptive self-healing cybersecurity tool built in **Python 3**, using:
+- **Scapy** for packet capture  
+- **Tkinter GUI** for live monitoring  
+- **SQLite3** for anomaly logging  
+- **Healer Engine** for automated recovery  
+- Fully portable `.exe` for USB deployment  
 
 ---
 
-## ?? Overview
-The **Self-Healing Network Defender** is an AI-powered Intrusion Detection and Self-Recovery System.  
-It monitors network activity, detects anomalies, and automatically repairs or isolates affected systems.
+## ðŸš€ Features
+- Live traffic capture & log feed  
+- Machine-learning-based anomaly detection  
+- Self-healing network recovery (firewall, DNS, adapter reset)  
+- GUI dashboard (no browser required)  
+- Works from USB on any Windows device  
 
 ---
 
-## ?? Key Components
+## ðŸ§° Run (Development)
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m src.gui
 
-| Module | Function |
-|--------|-----------|
-| monitor.py | Captures live packets using Scapy |
-| detector.py | Analyzes behavior for anomalies |
-| healer.py | Executes self-repair and recovery actions |
-| web/app.py | Real-time dashboard (coming soon) |
-| start_defender.pyw | Launch entry point for .exe build |
-
----
-
-## ?? Development Update (November 2025)
-> The **Flask web dashboard** is temporarily disabled in the .exe version.  
-> Currently, all real-time alerts and healing actions are visible directly in the **Ubuntu or PowerShell console**.  
-> The next update will re-enable the live browser dashboard with SocketIO charts.
 
 ---
 
@@ -37,17 +34,11 @@ It monitors network activity, detects anomalies, and automatically repairs or is
 \\\
 selfheal-defender/
 +-- src/
-¦   +-- monitor.py
-¦   +-- detector.py
-¦   +-- healer.py
-¦   +-- main.py
-¦   +-- start_defender.pyw
-¦
-+-- web/
-¦   +-- app.py
-¦   +-- templates/dashboard.html
-¦   +-- static/css/style.css
-¦
+ï¿½   +-- monitor.py
+ï¿½   +-- detector.py
+ï¿½   +-- healer.py
+ï¿½   +-- main.py
+ï¿½   +-- start_defender.pyw
 +-- config/settings.yaml
 +-- database/network.db
 +-- logs/network_log.txt
