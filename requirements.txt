@@ -1,0 +1,7 @@
+scapy
+psutil
+pyyaml
+scikit-learn
+joblib
+pyinstaller
+tk
